@@ -9,4 +9,4 @@
 ## 2. Enforce
 
 - [x] 2.1 Failing test, then switch to the enforcing header with `frame-ancestors 'self'`
-- [ ] 2.2 PR, release, repeat the live check including a real form submission
+- [x] 2.2 PR, release, repeat the live check including a real form submission
