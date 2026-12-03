@@ -1,9 +1,12 @@
 # content-security-policy Specification
 
 ## Purpose
+
 The browser resource policy for the site: what it may load, and how a change to it is proven. There is
 no report collector, so changes are checked in a real browser.
+
 ## Requirements
+
 ### Requirement: The Edge Does Not Rewrite the Site's Scripts
 
 Cloudflare Rocket Loader SHALL be off for the zone, managed by Terraform.
