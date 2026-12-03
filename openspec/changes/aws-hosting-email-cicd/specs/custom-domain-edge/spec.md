@@ -63,15 +63,15 @@ cannot be SHALL be listed with a verification command in the repository docs.
 
 ### Requirement: Existing Zone Rules Are Preserved
 
-Rules that already protect the zone SHALL be adopted into Terraform state, not replaced. In particular the
-active custom rule that blocks all traffic from outside the US (`ip.geoip.country ne "US"`) SHALL remain
-enabled, with the same expression and action, alongside the new rules. A ruleset resource replaces every
-rule in its phase, so an existing entrypoint SHALL be imported before the first apply.
+Rules that already protect the zone SHALL be adopted into Terraform state, not replaced. A ruleset
+resource replaces every rule in its phase, so an existing entrypoint SHALL be imported before the first
+apply. No custom rule SHALL block visitors by country: the zone's earlier US-only rule was removed on
+2026-12-03 at the owner's request.
 
-#### Scenario: US-only block survives
+#### Scenario: Visitor outside the US
 
-- **WHEN** Terraform is applied to the zone
-- **THEN** a visitor from outside the US is still blocked
+- **WHEN** a visitor from outside the US requests `/`
+- **THEN** Cloudflare does not block the request because of its country
 
 #### Scenario: Existing ruleset is imported first
 
