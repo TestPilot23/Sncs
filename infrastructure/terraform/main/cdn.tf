@@ -45,7 +45,9 @@ locals {
   # it in report-only and warn about it.
   content_security_policy = join("; ", [
     "default-src 'self'",
-    "script-src 'self' https://challenges.cloudflare.com", # Turnstile
+    # Turnstile, and the Web Analytics beacon Cloudflare injects for real browsers (it reports to
+    # the same-origin /cdn-cgi/rum).
+    "script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com",
     "frame-src https://challenges.cloudflare.com",
     "style-src 'self' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",

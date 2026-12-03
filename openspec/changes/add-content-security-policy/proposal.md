@@ -9,6 +9,7 @@ policy and does nothing useful for a single-bundle React site.
 
 - Turn Cloudflare Rocket Loader off, managed in Terraform.
 - Send `Content-Security-Policy-Report-Only` from the CloudFront response headers policy.
+- Cloudflare Web Analytics' script origin is allowed.
 - No report collector: violations are checked in a real browser by the maintainer.
 - A later release switches the same policy to enforcing and adds `frame-ancestors`.
 
