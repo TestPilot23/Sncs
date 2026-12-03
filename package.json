@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "build:lambda": "esbuild lambda/contact/src/index.ts --bundle --platform=node --target=node26 --format=cjs --minify --outfile=lambda/contact/dist/index.cjs"
   },
   "dependencies": {
