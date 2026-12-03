@@ -277,3 +277,42 @@ run "www_redirects_to_the_apex_permanently" {
     error_message = "www must 301 to https://<apex> keeping path and query."
   }
 }
+
+run "edge_does_not_rewrite_scripts" {
+  command = plan
+
+  assert {
+    condition     = cloudflare_zone_setting.rocket_loader.setting_id == "rocket_loader" && cloudflare_zone_setting.rocket_loader.value == "off"
+    error_message = "Rocket Loader rewrites the app's script tag and works against the content security policy."
+  }
+}
+
+run "content_security_policy_is_report_only_and_strict" {
+  command = plan
+
+  assert {
+    condition = toset([
+      for d in split(";", one([
+        for h in aws_cloudfront_response_headers_policy.site.custom_headers_config[0].items :
+        h.value if h.header == "Content-Security-Policy-Report-Only" && h.override
+      ])) : trimspace(d)
+      ]) == toset([
+      "default-src 'self'",
+      "script-src 'self' https://challenges.cloudflare.com",
+      "frame-src https://challenges.cloudflare.com",
+      "style-src 'self' https://fonts.googleapis.com",
+      "font-src https://fonts.gstatic.com",
+      "img-src 'self'",
+      "connect-src 'self'",
+      "form-action 'self'",
+      "base-uri 'self'",
+      "object-src 'none'",
+    ])
+    error_message = "The report-only policy must allow exactly the origins the site uses."
+  }
+
+  assert {
+    condition     = length(aws_cloudfront_response_headers_policy.site.security_headers_config[0].content_security_policy) == 0
+    error_message = "Nothing is enforced until the live site has passed the report-only check."
+  }
+}
