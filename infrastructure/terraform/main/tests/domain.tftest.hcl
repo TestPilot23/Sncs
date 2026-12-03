@@ -178,8 +178,18 @@ run "failures_reach_the_owner" {
   }
 
   assert {
+    condition = (
+      aws_cloudwatch_metric_alarm.ses_complaint_rate.namespace == "AWS/SES" &&
+      aws_cloudwatch_metric_alarm.ses_complaint_rate.metric_name == "Reputation.ComplaintRate" &&
+      aws_cloudwatch_metric_alarm.ses_complaint_rate.threshold == 0.0005 &&
+      aws_cloudwatch_metric_alarm.ses_complaint_rate.comparison_operator == "GreaterThanThreshold"
+    )
+    error_message = "Alarm when the SES complaint rate passes 0.05%, before SES reviews the account at 0.1%."
+  }
+
+  assert {
     condition = alltrue([
-      for a in [aws_cloudwatch_metric_alarm.lambda_errors, aws_cloudwatch_metric_alarm.api_5xx, aws_cloudwatch_metric_alarm.ses_bounce_rate] :
+      for a in [aws_cloudwatch_metric_alarm.lambda_errors, aws_cloudwatch_metric_alarm.api_5xx, aws_cloudwatch_metric_alarm.ses_bounce_rate, aws_cloudwatch_metric_alarm.ses_complaint_rate] :
       a.treat_missing_data == "notBreaching" && length(a.alarm_actions) == 1
     ])
     error_message = "Quiet periods are not failures, and every alarm must notify."

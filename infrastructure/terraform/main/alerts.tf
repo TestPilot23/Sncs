@@ -1,4 +1,4 @@
-# Deliberately small monitoring: three alarms, one topic, one email address.
+# Deliberately small monitoring: four alarms, one topic, one email address.
 
 resource "aws_sns_topic" "alerts" {
   name = "sncs-alerts"
@@ -50,6 +50,21 @@ resource "aws_cloudwatch_metric_alarm" "ses_bounce_rate" {
   period              = 3600
   evaluation_periods  = 1
   threshold           = 0.05
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.alerts.arn]
+}
+
+# SES reviews accounts around a 0.1% complaint rate; 0.05% is the early warning.
+resource "aws_cloudwatch_metric_alarm" "ses_complaint_rate" {
+  alarm_name          = "sncs-ses-complaint-rate"
+  alarm_description   = "SES complaint rate passed 0.05%. A recipient marked our mail as spam."
+  namespace           = "AWS/SES"
+  metric_name         = "Reputation.ComplaintRate"
+  statistic           = "Average"
+  period              = 3600
+  evaluation_periods  = 1
+  threshold           = 0.0005
   comparison_operator = "GreaterThanThreshold"
   treat_missing_data  = "notBreaching"
   alarm_actions       = [aws_sns_topic.alerts.arn]

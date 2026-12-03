@@ -185,7 +185,7 @@ reaches unverified addresses.
 
 ### Requirement: Operators Are Alerted to Failures
 
-CloudWatch alarms on Lambda errors, API Gateway 5xx responses and SES bounce rate SHALL notify an SNS
+CloudWatch alarms on Lambda errors, API Gateway 5xx responses, SES bounce rate and SES complaint rate SHALL notify an SNS
 topic subscribed by the owner's email address.
 
 #### Scenario: Handler error
