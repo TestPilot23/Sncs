@@ -113,7 +113,7 @@ A CloudFront response headers policy sets HSTS (one year, no `includeSubDomains`
 `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy:
 strict-origin-when-cross-origin`. No enforced CSP: the site loads Google Fonts and now Turnstile, and an
 unvalidated CSP that misses one breaks the page (CouncilAnchor's rule). Report-only first is a later
-change.
+change: `add-content-security-policy`, which since enforces one.
 
 ### 5. Email: SES domain identity, two messages, no storage
 

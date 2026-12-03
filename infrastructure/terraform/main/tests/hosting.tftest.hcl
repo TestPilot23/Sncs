@@ -177,9 +177,4 @@ run "security_headers_match_the_spec" {
     )
     error_message = "nosniff, X-Frame-Options SAMEORIGIN and the referrer policy must be set."
   }
-
-  assert {
-    condition     = length(aws_cloudfront_response_headers_policy.site.security_headers_config[0].content_security_policy) == 0
-    error_message = "No Content-Security-Policy may be enforced until validated in report-only mode."
-  }
 }
