@@ -8,6 +8,10 @@ resource "aws_sesv2_configuration_set" "sncs" {
   sending_options {
     sending_enabled = true
   }
+
+  # Empty on purpose. The provider reads this block back from AWS, so leaving it out makes every plan
+  # try to remove it.
+  delivery_options {}
 }
 
 resource "aws_sesv2_email_identity" "domain" {

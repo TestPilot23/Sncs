@@ -85,6 +85,11 @@ run "ses_identity_signs_with_dkim_and_uses_its_own_bounce_domain" {
     condition     = aws_sesv2_configuration_set.sncs.configuration_set_name == "sncs" && aws_sesv2_configuration_set.sncs.reputation_options[0].reputation_metrics_enabled
     error_message = "The configuration set must record bounce and complaint metrics."
   }
+
+  assert {
+    condition     = length(aws_sesv2_configuration_set.sncs.delivery_options) == 1
+    error_message = "Declare delivery_options, even empty: without it every plan wants to remove the block AWS reports."
+  }
 }
 
 run "mail_dns_never_touches_the_apex_or_google_records" {
