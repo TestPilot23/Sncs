@@ -40,9 +40,26 @@ resource "aws_cloudfront_cache_policy" "site" {
   }
 }
 
+locals {
+  # No unsafe-inline or unsafe-eval. frame-ancestors is added when this is enforced: browsers ignore
+  # it in report-only and warn about it.
+  content_security_policy = join("; ", [
+    "default-src 'self'",
+    "script-src 'self' https://challenges.cloudflare.com", # Turnstile
+    "frame-src https://challenges.cloudflare.com",
+    "style-src 'self' https://fonts.googleapis.com",
+    "font-src https://fonts.gstatic.com",
+    "img-src 'self'",
+    "connect-src 'self'",
+    "form-action 'self'",
+    "base-uri 'self'",
+    "object-src 'none'",
+  ])
+}
+
 resource "aws_cloudfront_response_headers_policy" "site" {
   name    = "sncs-site-security-headers"
-  comment = "Baseline browser security headers. No CSP until validated in report-only mode."
+  comment = "Baseline browser security headers. CSP is report-only until checked on the live site."
 
   security_headers_config {
     strict_transport_security {
@@ -61,6 +78,15 @@ resource "aws_cloudfront_response_headers_policy" "site" {
     referrer_policy {
       referrer_policy = "strict-origin-when-cross-origin"
       override        = true
+    }
+  }
+
+  # security_headers_config can only send the enforcing header.
+  custom_headers_config {
+    items {
+      header   = "Content-Security-Policy-Report-Only"
+      value    = local.content_security_policy
+      override = true
     }
   }
 }

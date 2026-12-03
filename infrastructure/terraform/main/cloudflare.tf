@@ -6,6 +6,14 @@ resource "cloudflare_zone_setting" "ssl" {
   value      = "strict" # Cloudflare validates CloudFront's ACM certificate
 }
 
+# Rocket Loader rewrites the app's script tag and injects its own loader, which works against the
+# content security policy and does nothing for a single-bundle app.
+resource "cloudflare_zone_setting" "rocket_loader" {
+  zone_id    = local.zone_id
+  setting_id = "rocket_loader"
+  value      = "off"
+}
+
 # The zone's custom firewall entrypoint was imported into state rather than created (a ruleset
 # resource replaces everything in its phase). Its US-only country block was removed on 2026-12-03.
 resource "cloudflare_ruleset" "custom_firewall" {
