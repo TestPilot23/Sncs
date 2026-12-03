@@ -6,9 +6,8 @@ resource "cloudflare_zone_setting" "ssl" {
   value      = "strict" # Cloudflare validates CloudFront's ACM certificate
 }
 
-# Adopted from the zone, not created: the zone already had the US-only rule (since 2023) in this
-# phase, and a ruleset resource replaces everything in its phase. It was imported into state first
-# (terraform import cloudflare_ruleset.custom_firewall zones/<zone_id>/<ruleset_id>).
+# The zone's custom firewall entrypoint was imported into state rather than created (a ruleset
+# resource replaces everything in its phase). Its US-only country block was removed on 2026-12-03.
 resource "cloudflare_ruleset" "custom_firewall" {
   zone_id = local.zone_id
   name    = "default"
@@ -16,12 +15,6 @@ resource "cloudflare_ruleset" "custom_firewall" {
   phase   = "http_request_firewall_custom"
 
   rules = [
-    {
-      description = "Block all traffic from outside the US"
-      enabled     = true
-      action      = "block"
-      expression  = "(ip.geoip.country ne \"US\")"
-    },
     {
       description = "Block common scanner and exploit paths"
       enabled     = true

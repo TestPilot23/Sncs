@@ -195,11 +195,11 @@ run "cloudflare_zone_is_hardened_without_losing_existing_rules" {
   }
 
   assert {
-    condition = anytrue([
+    condition = alltrue([
       for r in cloudflare_ruleset.custom_firewall.rules :
-      r.action == "block" && r.expression == "(ip.geoip.country ne \"US\")" && r.enabled
+      !strcontains(r.expression, "geoip") && !strcontains(r.expression, "ip.src.country")
     ])
-    error_message = "The existing US-only block must be preserved."
+    error_message = "No rule may block visitors by country."
   }
 
   assert {
