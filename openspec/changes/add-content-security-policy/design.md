@@ -23,6 +23,10 @@ CloudFront response headers policy covers the site and `/api/*`.
 - React `style` props are applied through the CSSOM in a client-rendered app, so `style-src` needs no
   `unsafe-inline`. The browser check confirms it.
 
+- **Web Analytics is allowed.** The live check found Cloudflare injecting its beacon from
+  `static.cloudflareinsights.com` for real browsers only, so neither curl nor the local build showed
+  it. The owner chose to keep the visitor stats.
+
 ## Risks / Trade-offs
 
 - Cloudflare may inject other scripts at the edge for some visitors → the live browser check looks for

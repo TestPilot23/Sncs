@@ -12,7 +12,8 @@ Cloudflare Rocket Loader SHALL be off for the zone, managed by Terraform.
 ### Requirement: The Policy Allows Only the Origins the Site Uses
 
 The policy SHALL default to the site's own origin; allow scripts and frames from
-`https://challenges.cloudflare.com`, stylesheets from `https://fonts.googleapis.com` and fonts from
+`https://challenges.cloudflare.com`, scripts from `https://static.cloudflareinsights.com` (Cloudflare
+Web Analytics), stylesheets from `https://fonts.googleapis.com` and fonts from
 `https://fonts.gstatic.com`; forbid plugins; and contain neither `unsafe-inline` nor `unsafe-eval`.
 
 #### Scenario: Every page and the contact form

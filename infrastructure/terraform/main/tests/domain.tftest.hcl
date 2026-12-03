@@ -298,7 +298,7 @@ run "content_security_policy_is_report_only_and_strict" {
       ])) : trimspace(d)
       ]) == toset([
       "default-src 'self'",
-      "script-src 'self' https://challenges.cloudflare.com",
+      "script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com",
       "frame-src https://challenges.cloudflare.com",
       "style-src 'self' https://fonts.googleapis.com",
       "font-src https://fonts.gstatic.com",
