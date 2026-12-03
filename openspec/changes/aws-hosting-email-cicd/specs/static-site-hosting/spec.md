@@ -69,18 +69,13 @@ to every behavior and would turn API errors into `index.html`.
 
 The distribution SHALL attach a response headers policy setting `Strict-Transport-Security` with
 `max-age` of at least one year and without `includeSubDomains` or `preload`, `X-Content-Type-Options:
-nosniff`, `X-Frame-Options: SAMEORIGIN`, and `Referrer-Policy: strict-origin-when-cross-origin`. It
-SHALL NOT enforce a `Content-Security-Policy`.
+nosniff`, `X-Frame-Options: SAMEORIGIN`, and `Referrer-Policy: strict-origin-when-cross-origin`. The content
+security policy is specified by the `add-content-security-policy` change.
 
 #### Scenario: Headers present on the site and the API
 
 - **WHEN** a client requests `/` or `/api/contact`
 - **THEN** each of the four headers is present with the stated value
-
-#### Scenario: No enforced CSP
-
-- **WHEN** any response is inspected
-- **THEN** it contains no `Content-Security-Policy` header
 
 ### Requirement: No AWS WAF Is Provisioned
 

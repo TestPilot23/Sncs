@@ -41,8 +41,8 @@ resource "aws_cloudfront_cache_policy" "site" {
 }
 
 locals {
-  # No unsafe-inline or unsafe-eval. frame-ancestors is added when this is enforced: browsers ignore
-  # it in report-only and warn about it.
+  # Enforced, with no unsafe-inline or unsafe-eval. There is no report collector, so check any new
+  # outside resource in a real browser: Cloudflare injects some scripts that curl never sees.
   content_security_policy = join("; ", [
     "default-src 'self'",
     # Turnstile, and the Web Analytics beacon Cloudflare injects for real browsers (it reports to
@@ -56,14 +56,19 @@ locals {
     "form-action 'self'",
     "base-uri 'self'",
     "object-src 'none'",
+    "frame-ancestors 'self'",
   ])
 }
 
 resource "aws_cloudfront_response_headers_policy" "site" {
   name    = "sncs-site-security-headers"
-  comment = "Baseline browser security headers. CSP is report-only until checked on the live site."
+  comment = "Baseline browser security headers and content security policy."
 
   security_headers_config {
+    content_security_policy {
+      content_security_policy = local.content_security_policy
+      override                = true
+    }
     strict_transport_security {
       access_control_max_age_sec = 31536000
       include_subdomains         = false
@@ -80,15 +85,6 @@ resource "aws_cloudfront_response_headers_policy" "site" {
     referrer_policy {
       referrer_policy = "strict-origin-when-cross-origin"
       override        = true
-    }
-  }
-
-  # security_headers_config can only send the enforcing header.
-  custom_headers_config {
-    items {
-      header   = "Content-Security-Policy-Report-Only"
-      value    = local.content_security_policy
-      override = true
     }
   }
 }

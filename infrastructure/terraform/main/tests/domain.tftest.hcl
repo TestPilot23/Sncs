@@ -287,15 +287,12 @@ run "edge_does_not_rewrite_scripts" {
   }
 }
 
-run "content_security_policy_is_report_only_and_strict" {
+run "content_security_policy_is_enforced_and_strict" {
   command = plan
 
   assert {
     condition = toset([
-      for d in split(";", one([
-        for h in aws_cloudfront_response_headers_policy.site.custom_headers_config[0].items :
-        h.value if h.header == "Content-Security-Policy-Report-Only" && h.override
-      ])) : trimspace(d)
+      for d in split(";", aws_cloudfront_response_headers_policy.site.security_headers_config[0].content_security_policy[0].content_security_policy) : trimspace(d)
       ]) == toset([
       "default-src 'self'",
       "script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com",
@@ -307,12 +304,18 @@ run "content_security_policy_is_report_only_and_strict" {
       "form-action 'self'",
       "base-uri 'self'",
       "object-src 'none'",
+      "frame-ancestors 'self'",
     ])
-    error_message = "The report-only policy must allow exactly the origins the site uses."
+    error_message = "The policy must allow exactly the origins the site uses."
   }
 
   assert {
-    condition     = length(aws_cloudfront_response_headers_policy.site.security_headers_config[0].content_security_policy) == 0
-    error_message = "Nothing is enforced until the live site has passed the report-only check."
+    condition     = aws_cloudfront_response_headers_policy.site.security_headers_config[0].content_security_policy[0].override
+    error_message = "The edge's policy must win over anything the origin sends."
+  }
+
+  assert {
+    condition     = length(aws_cloudfront_response_headers_policy.site.custom_headers_config) == 0
+    error_message = "The report-only header is replaced, not kept alongside."
   }
 }
