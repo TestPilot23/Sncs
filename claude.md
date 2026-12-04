@@ -9,7 +9,8 @@ screen printing, digitizing, heat transfers). Ported from the claude.ai/design p
 - Vite 8 + React 19 + TypeScript, no router dependency (hand-rolled hash routing in
   `src/hooks/useHashRoute.ts` so the site works on any static host)
 - Vitest + Testing Library (jsdom) — specs live in `tests/`
-- oxlint (`npm run lint`) + Prettier (`npm run format`, 100-char width)
+- oxlint (`npm run lint`) + Prettier (`npm run format` writes, `npm run format:check` verifies;
+  100-char width)
 
 ## Commands
 
@@ -57,6 +58,10 @@ screen printing, digitizing, heat transfers). Ported from the claude.ai/design p
 - Secrets: Cloudflare token in git-ignored `infrastructure/.env` and the GitHub environment secrets;
   Turnstile secret in SSM Parameter Store (`aws ssm put-parameter`, never in Terraform state).
   Turnstile site key is a public GitHub variable.
+- Content security policy: enforced by the CloudFront response headers policy (`cdn.tf`), no report
+  collector. A new outside resource must be added there and checked in a real browser. Spec:
+  `openspec/specs/content-security-policy`. Cloudflare Rocket Loader stays off.
+- Current state and open items: the newest `plan/handoff-*.md`.
 - Cloudflare free plan: rules are managed in Terraform; anything the plan cannot manage is noted in
   `infrastructure/README.md`.
 - Cost (estimate, not yet measured): about $1/month at this traffic; check the first bill.
